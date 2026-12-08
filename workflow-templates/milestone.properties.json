@@ -1,0 +1,6 @@
+{
+  "name": "Set default milestone",
+  "description": "Put new issues and pull requests on the default milestone.",
+  "iconName": "octicon milestone",
+  "categories": ["Automation"]
+}

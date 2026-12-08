@@ -1,0 +1,35 @@
+name: Set milestone
+
+# Reusable workflow: give a new issue or PR a default milestone.
+# Call it from a repo with workflow-templates/milestone.yml.
+
+on:
+  workflow_call:
+    inputs:
+      milestone:
+        description: Title of the milestone to set
+        type: string
+        default: "♾️& ➡"
+
+jobs:
+  milestone:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          TITLE: ${{ inputs.milestone }}
+        with:
+          script: |
+            const item = context.payload.issue ?? context.payload.pull_request;
+            if (item.milestone) return; // keep a milestone someone already set
+            const milestones = await github.paginate(github.rest.issues.listMilestones, {
+              ...context.repo, state: "open",
+            });
+            const m = milestones.find((m) => m.title === process.env.TITLE);
+            if (!m) return core.warning(`No open milestone titled "${process.env.TITLE}"`);
+            await github.rest.issues.update({
+              ...context.repo, issue_number: item.number, milestone: m.number,
+            });

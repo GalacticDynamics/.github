@@ -1,0 +1,15 @@
+name: Set milestone
+
+on:
+  issues:
+    types: [opened]
+  # pull_request_target so it can write on fork PRs; it never checks out PR code.
+  pull_request_target:
+    types: [opened]
+
+jobs:
+  milestone:
+    uses: GalacticDynamics/.github/.github/workflows/milestone.yml@main
+    permissions:
+      issues: write
+      pull-requests: write
