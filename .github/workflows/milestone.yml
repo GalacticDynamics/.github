@@ -1,0 +1,29 @@
+name: Set milestone
+
+on:
+  issues:
+    types: [opened]
+  # pull_request_target so it can write on fork PRs; it never checks out PR code.
+  pull_request_target:
+    types: [opened]
+
+jobs:
+  milestone:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const item = context.payload.issue ?? context.payload.pull_request;
+            if (item.milestone) return; // keep a milestone someone already set
+            const milestones = await github.paginate(github.rest.issues.listMilestones, {
+              ...context.repo, state: "open",
+            });
+            const m = milestones.find((m) => m.title === "♾️& ➡");
+            if (!m) return core.warning("No open milestone titled ♾️& ➡");
+            await github.rest.issues.update({
+              ...context.repo, issue_number: item.number, milestone: m.number,
+            });
